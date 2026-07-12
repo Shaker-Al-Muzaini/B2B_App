@@ -82,4 +82,12 @@ class SupplierProfile extends Model
     {
         return $this->entity_type === 'company';
     }
+    public function deals(): HasMany
+    {
+        return $this->hasMany(Deal::class);
+    }
+    public function evaluationsReceived(): HasMany
+    {
+        return $this->hasMany(Evaluation::class, 'supplier_profile_id');
+    }
 }

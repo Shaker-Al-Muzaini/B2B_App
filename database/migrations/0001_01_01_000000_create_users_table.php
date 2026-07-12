@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
@@ -18,20 +15,11 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
 
-            // ===== حقول إضافية خاصة بمنصة World Tech Gate =====
-            $table->enum('account_type', ['supplier', 'buyer', 'admin'])
-                ->default('buyer')
-                ->after('email');
-
-            $table->string('phone')->nullable()->unique()->after('account_type');
-            $table->boolean('phone_verified')->default(false)->after('phone');
-
-            $table->enum('status', ['pending', 'active', 'suspended'])
-                ->default('pending')
-                ->after('phone_verified');
-
-            $table->timestamp('last_login_at')->nullable()->after('status');
-            // ===================================================
+            $table->enum('account_type', ['supplier', 'buyer', 'admin'])->default('buyer');
+            $table->string('phone')->nullable()->unique();
+            $table->boolean('phone_verified')->default(false);
+            $table->enum('status', ['pending', 'active', 'suspended'])->default('pending');
+            $table->timestamp('last_login_at')->nullable();
 
             $table->rememberToken();
             $table->timestamps();
@@ -54,13 +42,10 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('users');
     }
 };

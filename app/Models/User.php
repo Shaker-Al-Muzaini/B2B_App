@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -75,6 +76,12 @@ class User extends Authenticatable implements PasskeyUser
         return $this->hasOne(BuyerProfile::class);
     }
 
+    // الطلبات (RFQs) تمر عبر buyer_profile (لا يوجد user_id مباشر في requests)
+    public function requests(): HasManyThrough
+    {
+        return $this->hasManyThrough(Request::class, BuyerProfile::class);
+    }
+
     public function reviewedSupplierDocuments(): HasMany
     {
         return $this->hasMany(SupplierDocument::class, 'reviewed_by');
@@ -122,5 +129,10 @@ class User extends Authenticatable implements PasskeyUser
     public function isAdmin(): bool
     {
         return $this->account_type === 'admin';
+    }
+
+    public function hiddenEvaluations(): HasMany
+    {
+        return $this->hasMany(Evaluation::class, 'hidden_by');
     }
 }
