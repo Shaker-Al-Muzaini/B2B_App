@@ -37,11 +37,21 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $request->user() ? [
+                    'id' => $request->user()->id,
+                    'name' => $request->user()->name,
+                    'account_type' => $request->user()->account_type, // تأكد أن هذا الحقل موجود في جدول users
+                    'avatar' => $request->user()->account_type === 'admin' ? '/shaker.png' : null,
+                ] : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+
+            // رسالة عابرة (Flash) تُقرأ مرة واحدة بعد أي redirect()->with('status', '...')
+            // تُستخدم مثلاً في Dashboard.vue بعد التسجيل، أو في أي صفحة بعد نجاح عملية
+            'flash' => [
+                'status' => fn () => $request->session()->get('status'),
+            ],
         ];
     }
 }

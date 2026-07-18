@@ -1,11 +1,11 @@
-# Seeders — World Tech Gate
+# Seeders — B2B Link
 
 انسخ محتوى `database/seeders/` كامل فوق نفس المسار بمشروعك (استبدل `DatabaseSeeder.php` الموجود).
 
 ## الترتيب (مهم جدًا — DatabaseSeeder بيلتزم فيه تلقائيًا)
 
 1. **CategorySeeder** — 5 فئات رئيسية + 2-4 فئات فرعية لكل وحدة (٥ Root + Children).
-2. **UserSeeder** — أدمن ثابت (`admin@worldtechgate.test`) + 10 موردين approved (بتقييمات) + 3 pending + 2 rejected
+2. **UserSeeder** — أدمن ثابت (`admin@b2blink.test`) + 10 موردين approved (بتقييمات) + 3 pending + 2 rejected
    (كل مورد بمستنداته)، + 15 مشتري approved + 5 pending.
 3. **RequestOfferSeeder** — لكل مشتري موثّق: 1-3 طلبات RFQ بحالات متنوعة (draft/published/closed/cancelled)،
    والطلبات المنشورة/المغلقة بتاخد 1-4 عروض من موردين موثّقين عشوائيًا.
@@ -52,6 +52,6 @@ $admin->assignRole('admin'); // بعد ما تنشئ الدور نفسه أول�
 ## بيانات تسجيل الدخول للأدمن
 
 ```
-Email: admin@worldtechgate.test
+Email: admin@b2blink.test
 Password: password   (نفس الباسورد الافتراضي لكل مستخدمي UserFactory)
 ```

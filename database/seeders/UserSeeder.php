@@ -15,8 +15,8 @@ class UserSeeder extends Seeder
     {
         // أدمن ثابت لتسهيل تسجيل الدخول أثناء التطوير
         User::factory()->admin()->active()->create([
-            'name' => 'Admin User',
-            'email' => 'admin@worldtechgate.test',
+            'name' => 'شاكر المزيني',
+            'email' => 'admin@b2blink.test',
         ]);
 
         $categoryIds = Category::query()->pluck('id');

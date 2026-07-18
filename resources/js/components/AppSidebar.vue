@@ -23,6 +23,12 @@ const mainNavItems: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
     },
+
+    {
+        title: 'categories',
+        href: '/categories',
+        icon: FolderGit2,
+    },
 ];
 
 const footerNavItems: NavItem[] = [

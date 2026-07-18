@@ -1,4 +1,4 @@
-# Factories — World Tech Gate
+# Factories — B2B Link
 
 12 Factory كاملة تحت `database/factories/`. انسخهم فوق نفس المسار بمشروعك.
 

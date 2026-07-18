@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -21,22 +20,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 /**
  * @property int $id
- * @property string $name
- * @property string $email
- * @property Carbon|null $email_verified_at
- * @property string $password
- * @property string $account_type
- * @property string|null $phone
- * @property bool $phone_verified
- * @property string $status
- * @property Carbon|null $last_login_at
- * @property string|null $two_factor_secret
- * @property string|null $two_factor_recovery_codes
- * @property Carbon|null $two_factor_confirmed_at
- * @property string|null $remember_token
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
- * @property Carbon|null $deleted_at
+ * ...
  */
 #[Fillable([
     'name', 'email', 'password',
@@ -45,14 +29,8 @@ use Spatie\Permission\Traits\HasRoles;
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
-    /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable, SoftDeletes, TwoFactorAuthenticatable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -76,7 +54,6 @@ class User extends Authenticatable implements PasskeyUser
         return $this->hasOne(BuyerProfile::class);
     }
 
-    // الطلبات (RFQs) تمر عبر buyer_profile (لا يوجد user_id مباشر في requests)
     public function requests(): HasManyThrough
     {
         return $this->hasManyThrough(Request::class, BuyerProfile::class);
@@ -95,6 +72,33 @@ class User extends Authenticatable implements PasskeyUser
     public function updatedIntegrationSettings(): HasMany
     {
         return $this->hasMany(IntegrationSetting::class, 'updated_by');
+    }
+
+    public function hiddenEvaluations(): HasMany
+    {
+        return $this->hasMany(Evaluation::class, 'hidden_by');
+    }
+
+    public function offers(): HasManyThrough
+    {
+        return $this->hasManyThrough(Offer::class, SupplierProfile::class);
+    }
+
+    /**
+     * جلب كافة العقود الخاصة بالمورد بالربط: User -> SupplierProfile -> Deal -> Contract
+     */
+    public function contracts()
+    {
+        return $this->hasManyThrough(
+            Contract::class,
+            Deal::class,
+            'supplier_profile_id', // المفتاح الخارجي في جدول deals يشير إلى جدول supplier_profiles
+            'deal_id',             // المفتاح الخارجي في جدول contracts يشير إلى جدول deals
+            'id',                  // المفتاح المحلي في جدول users (يتم تجاوزه بالربط أدناه)
+            'id'                   // المفتاح المحلي في جدول deals
+        )->whereHas('deal.supplierProfile', function ($query) {
+            $query->where('user_id', $this->id);
+        });
     }
 
     /* ==================== Scopes ==================== */
@@ -129,10 +133,5 @@ class User extends Authenticatable implements PasskeyUser
     public function isAdmin(): bool
     {
         return $this->account_type === 'admin';
-    }
-
-    public function hiddenEvaluations(): HasMany
-    {
-        return $this->hasMany(Evaluation::class, 'hidden_by');
     }
 }
